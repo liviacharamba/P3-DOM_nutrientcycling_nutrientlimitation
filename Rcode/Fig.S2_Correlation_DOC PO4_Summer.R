@@ -7,7 +7,7 @@ library(scales)
 my_font <- "Century Gothic"
 
 # Excel file path
-excel_path <- "Z:/Projects/GACR-DFG/Paper/3/Paper/New Data Analysis/Successful Experiments/Supplementary Mat. - DOC_NO3 and DOC_PO4/Phosphate Summer.xlsx"
+excel_path <- "Z:/Projects/GACR-DFG/Paper/3/Paper/New Data Analysis/Successful Experiments/Supplementary Mat. - DOC_NO3 and DOC_PO4/Fig.3- Correlation_Phosphate_Summer.xlsx"
 
 # Sheets and colors
 streams <- c("CEP", "NDB2", "LYS", "KB1", "NAZ", "PLB")

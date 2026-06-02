@@ -16,7 +16,7 @@ library(cowplot)
 
 
 
-df <- read_xlsx("Z:/Projects/GACR-DFG/Paper/3/Data Analyses/PCA.xlsx", sheet = "PCA_Rstudio_background")
+df <- read_xlsx("Z:/Projects/GACR-DFG/Paper/3/Data Analyses/Fig.S4_PCA.xlsx", sheet = "PCA_Rstudio_background")
 
 
 categorical_cols <- c("Stream", "Season", "Nutrient", "Location")

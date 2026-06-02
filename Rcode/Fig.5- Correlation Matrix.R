@@ -8,7 +8,7 @@ library(patchwork)
 my_font <- "Century Gothic"
 
 
-file_path <- "Z:/Projects/GACR-DFG/Paper/3/Paper/New Data Analysis/Successful Experiments/3- Correlation Matrix/Data_SpearmanCorrelation.xlsx"
+file_path <- "Z:/Projects/GACR-DFG/Paper/3/Paper/New Data Analysis/Successful Experiments/3- Correlation Matrix/Fig.5- Correlation Matrix.xlsx"
 
 no3_data <- read_excel(file_path, sheet = "Correlation NO3")
 po4_data <- read_excel(file_path, sheet = "Correlation PO4")

@@ -8,7 +8,7 @@ library(scales)
 my_font <- "Century Gothic"
 
 #Excel file path
-excel_path <- "Z:/Projects/GACR-DFG/Paper/3/Paper/New Data Analysis/Successful Experiments/1- Nut Add Exp Linear Regression/Phosphate Summer.xlsx"
+excel_path <- "Z:/Projects/GACR-DFG/Paper/3/Paper/New Data Analysis/Successful Experiments/1- Nut Add Exp Linear Regression/Fig.3- Correlation_Phosphate_Summer.xlsx"
 #Sheets and colors
 streams <- c("CEP", "NDB2", "LYS", "KB1", "NAZ", "PLB")
 colors <- c("darkorange4", "orange", "red3", "darkorchid3", "pink", "lightblue")

@@ -8,7 +8,7 @@ library(scales)
 my_font <- "Century Gothic"
 
 # Excel file path
-excel_path <- "Z:/Projects/GACR-DFG/Paper/3/Paper/New Data Analysis/Successful Experiments/Supplementary Mat. - DOC_NO3 and DOC_PO4/Nitrate Spring.xlsx"
+excel_path <- "Z:/Projects/GACR-DFG/Paper/3/Paper/New Data Analysis/Successful Experiments/Supplementary Mat. - DOC_NO3 and DOC_PO4/Fig.4- Correlation_Nitrate_Spring.xlsx"
 
 # Sheets and colors
 streams <- c("NDB2", "LYS")

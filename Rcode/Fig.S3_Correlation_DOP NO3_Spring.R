@@ -20,7 +20,7 @@ library(scales)
 my_font <- "Century Gothic"
 
 # Excel file path
-excel_path <- "Z:/Projects/GACR-DFG/Paper/3/Paper/New Data Analysis/Successful Experiments/Supplementaty Mat. - NO3 DOP/Nitrate Spring.xlsx"
+excel_path <- "Z:/Projects/GACR-DFG/Paper/3/Paper/New Data Analysis/Successful Experiments/Supplementaty Mat. - NO3 DOP/Fig.4- Correlation_Nitrate_Spring.xlsx"
 
 # Sheets and colors
 streams <- c("NDB2", "LYS")
