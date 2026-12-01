@@ -1,3 +1,5 @@
+install.packages("reshape2")
+
 library(readxl)
 library(dplyr)
 library(ggplot2)
@@ -8,10 +10,13 @@ library(patchwork)
 my_font <- "Century Gothic"
 
 
-file_path <- "Z:/Projects/GACR-DFG/Paper/3/Paper/New Data Analysis/Successful Experiments/3- Correlation Matrix/Fig.5- Correlation Matrix.xlsx"
+file_path <- "Z:/Projects/GACR-DFG/Paper/3/Resubmission/Statistics/Spearman Correlation/Fig.5- Correlation Matrix.xlsx"
 
 no3_data <- read_excel(file_path, sheet = "Correlation NO3")
 po4_data <- read_excel(file_path, sheet = "Correlation PO4")
+
+
+drop_vars <- c("DOC", "DON", "DOP", "TN", "TP")
 
 #Building correlation matrices
 build_matrices <- function(df, nutrient_label) {
@@ -19,16 +24,16 @@ build_matrices <- function(df, nutrient_label) {
   id_cols <- c("Stream", "Season", "Nutrient")
   response_var <- "Slope"
   
-  predictor_vars <- setdiff(names(df), c(id_cols, response_var))
+  predictor_vars <- setdiff(names(df), c(id_cols, response_var, drop_vars))
   
   percent_vars <- predictor_vars[grepl("\\(\\%\\)$", predictor_vars)]
   first_block  <- intersect(c("Persistence (%)", "Labile (%)"), predictor_vars)
   percent_rest <- setdiff(percent_vars, first_block)
   
-
+  
   optical_block <- intersect(c("SUVA254", "E2_E3", "SR"), predictor_vars)
   
-
+  
   index_block <- intersect(
     c("SUVA300", "FI", "BIX", "HIX"),
     predictor_vars
@@ -49,7 +54,7 @@ build_matrices <- function(df, nutrient_label) {
       optical_block, index_block, peaks_block)
   )
   
-
+  
   y_levels <- c(
     ratios_block,
     first_block,
@@ -61,8 +66,6 @@ build_matrices <- function(df, nutrient_label) {
   )
   
   
-  
-
   safe_cor <- function(x, y, method) {
     ok <- is.finite(x) & is.finite(y)
     x <- x[ok]; y <- y[ok]
@@ -93,9 +96,7 @@ build_matrices <- function(df, nutrient_label) {
   
   list(
     y_levels = y_levels,
-    spearman = make_matrix("spearman"),
-    pearson  = make_matrix("pearson")
-  )
+    spearman = make_matrix("spearman"))
 }
 
 #Heatmap
@@ -107,9 +108,9 @@ make_heatmap <- function(cor_mat, p_mat, y_levels, x_label, legend_title) {
   
   cor_melt$significance <- ifelse(
     is.na(cor_melt$p_value), "",
-    ifelse(cor_melt$p_value < 0.001, "***",
-           ifelse(cor_melt$p_value < 0.01,  "**",
-                  ifelse(cor_melt$p_value < 0.05,  "*", "")))
+    ifelse(cor_melt$p_value < 0.01,  "***",
+           ifelse(cor_melt$p_value < 0.05, "**",
+                  ifelse(cor_melt$p_value < 0.1,  "*", "")))
   )
   
   cor_melt$label <- ifelse(
@@ -136,9 +137,11 @@ make_heatmap <- function(cor_mat, p_mat, y_levels, x_label, legend_title) {
     scale_x_discrete(labels = x_label, expand = c(0, 0)) +
     scale_y_discrete(
       expand = c(0, 0),
+      na.translate = FALSE,
       labels = function(breaks) {
         lapply(breaks, function(b) {
-          if      (b == "SUVA254")              bquote(bold(SUVA[254]))
+          if      (is.na(b))                    bquote(bold(""))
+          else if (b == "SUVA254")              bquote(bold(SUVA[254]))
           #else if (b == "SUVA300")              bquote(bold(SUVA[300]))
           else if (b == "FI")                   bquote(bold("Fluorescence Index (FI)"))
           else if (b == "BIX")                  bquote(bold("Biological Index (BIX)"))
@@ -164,6 +167,7 @@ make_heatmap <- function(cor_mat, p_mat, y_levels, x_label, legend_title) {
 }
 
 
+
 no3_mat <- build_matrices(no3_data, "NO3")
 po4_mat <- build_matrices(po4_data, "PO4")
 
@@ -179,12 +183,6 @@ p_NO3_s <- make_heatmap(no3_mat$spearman$cor,
                         xlab_NO3,
                         "Spearman ρ")
 
-p_NO3_p <- make_heatmap(no3_mat$pearson$cor,
-                        no3_mat$pearson$p,
-                        no3_mat$y_levels,
-                        xlab_NO3,
-                        "Pearson R")
-
 # PO4
 p_PO4_s <- make_heatmap(po4_mat$spearman$cor,
                         po4_mat$spearman$p,
@@ -192,50 +190,37 @@ p_PO4_s <- make_heatmap(po4_mat$spearman$cor,
                         xlab_PO4,
                         "Spearman ρ")
 
-p_PO4_p <- make_heatmap(po4_mat$pearson$cor,
-                        po4_mat$pearson$p,
-                        po4_mat$y_levels,
-                        xlab_PO4,
-                        "Pearson R")
 
 #Display
 #print(p_NO3_s)
-print(p_NO3_p)
 #print(p_PO4_s)
-print(p_PO4_p)
 
 
 #Combine
 
-# Assumes both share the same y_levels (predictor order)
-combined_cor <- cbind(no3_mat$pearson$cor, po4_mat$pearson$cor)
-combined_p   <- cbind(no3_mat$pearson$p,   po4_mat$pearson$p)
+combined_cor <- cbind(no3_mat$spearman$cor, po4_mat$spearman$cor)
+combined_s   <- cbind(no3_mat$spearman$p,   po4_mat$spearman$p)
 
-# Rename columns for display
 colnames(combined_cor) <- c("NO3_Slope", "PO4_Slope")
-colnames(combined_p)   <- c("NO3_Slope", "PO4_Slope")
+colnames(combined_s)   <- c("NO3_Slope", "PO4_Slope")
 
-# x-axis labels for both columns
 xlab_combined <- c(
   "NO3_Slope" = expression(bold(m[NO[3]^"-" * "-N-" * DON])),
   "PO4_Slope" = expression(bold(m[PO[4]^"3-" * "-P-" * DOP]))
 )
 
-p_combined <- make_heatmap(
+s_combined <- make_heatmap(
   combined_cor,
-  combined_p,
+  combined_s,
   no3_mat$y_levels,   # shared y-axis
   xlab_combined,
-  "Pearson R"
+  "ρ"
 )
 
-print(p_combined)
+print(s_combined)
 
 
-# ============================================================================
-# SAVE FIGURES
-# ============================================================================
-save_path <- "Z:/Projects/GACR-DFG/Paper/3/Paper/New Data Analysis/Successful Experiments/3- Correlation Matrix"
+save_path <- "Z:/Projects/GACR-DFG/Paper/3/Resubmission/Statistics/Spearman Correlation"
 
 ggsave(filename = paste0(save_path, "/Combined_Matrix.tiff"),
-       p_combined, width = 12, height = 14, dpi = 600)
+       s_combined, width = 12, height = 14, dpi = 600)
